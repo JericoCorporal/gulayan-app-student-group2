@@ -6,8 +6,9 @@ import PlantLoading from '../components/PlantLoading';
 import { api } from '../api';
 import { toast } from 'sonner';
 
+//add loading icon while ongoing ang loading ng records.
+
 function Records() {
-  //TODO: add loading icon while ongoing ang loading ng records.
   const [records, setRecords] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,8 +26,37 @@ function Records() {
     // TODO search from the the backend; in case that all records is not yet loaded
   }
   const handleLoadRecords = async (page = 1, append = false) => {
-    //TODO: load the data from the database
-    //TODO: implement paginated data loading
+    try {
+      if (!append) {
+        setIsLoading(true);
+      } else {
+        setIsLoadingMore(true);
+      }
+
+      const response = await api.get('plants', {
+        params: {
+          page,
+          per_page: 10
+        }
+      });
+
+      const newRecords = response.data.data || [];
+      const pagination = response.data.pagination || {};
+
+      if (append) {
+        setRecords(prev => [...prev, ...newRecords]);
+      } else {
+        setRecords(newRecords);
+      }
+
+      setHasMore(pagination.current_page < pagination.last_page);
+    } catch (error) {
+      console.error('Error loading records:', error);
+      toast.error('Failed to load records.');
+    } finally {
+      setIsLoading(false);
+      setIsLoadingMore(false);
+    }
   }
   const handleAddRecord = async (formData) => {
     try {
