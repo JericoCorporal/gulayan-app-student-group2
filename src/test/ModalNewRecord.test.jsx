@@ -43,18 +43,18 @@ describe('ModalNewRecord', () => {
 
     it('should render modal when isOpen is true', () => {
       render(<ModalNewRecord {...defaultProps} />)
-      expect(screen.getByText('Add New Plant')).toBeInTheDocument()
+      expect(screen.getByText('Add New Record')).toBeInTheDocument()
     })
 
     it('should render all form fields', () => {
       render(<ModalNewRecord {...defaultProps} />)
       
-      expect(screen.getByRole('textbox', { name: /^Name/i })).toBeInTheDocument()
+      expect(screen.getByLabelText('Name')).toBeInTheDocument()
       expect(screen.getByLabelText(/Variety/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/Notes/i)).toBeInTheDocument()
-      expect(screen.getByRole('textbox', { name: /Batch Name/i })).toBeInTheDocument()
-      expect(screen.getByRole('textbox', { name: /Seedling Count/i })).toBeInTheDocument()
-      expect(screen.getByRole('textbox', { name: /Seedling Source/i })).toBeInTheDocument()
+      expect(screen.getByLabelText('Batch Name')).toBeInTheDocument()
+      expect(screen.getByLabelText('Seedling Count')).toBeInTheDocument()
+      expect(screen.getByLabelText('Seedling Source')).toBeInTheDocument()
       expect(screen.getByLabelText(/Starting Fund/i)).toBeInTheDocument()
       expect(screen.getByLabelText(/Date Planted/i)).toBeInTheDocument()
     })
@@ -70,11 +70,11 @@ describe('ModalNewRecord', () => {
       expect(options[0].textContent).toBe('Select variety')
     })
 
-    it('should render Cancel and Add Plant buttons', () => {
+    it('should render Cancel and Add Record buttons', () => {
       render(<ModalNewRecord {...defaultProps} />)
       
       expect(screen.getByRole('button', { name: /Cancel/i })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /Add Plant/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Add Record/i })).toBeInTheDocument()
     })
   })
 
@@ -83,7 +83,7 @@ describe('ModalNewRecord', () => {
       const user = userEvent.setup()
       render(<ModalNewRecord {...defaultProps} />)
       
-      const nameInput = screen.getByRole('textbox', { name: /^Name/i })
+      const nameInput = screen.getByLabelText('Name')
       await user.type(nameInput, 'Tomato')
       
       expect(nameInput.value).toBe('Tomato')
@@ -126,17 +126,17 @@ describe('ModalNewRecord', () => {
       render(<ModalNewRecord {...defaultProps} />)
       
       // Fill in the form
-      await user.type(screen.getByRole('textbox', { name: /^Name/i }), 'Lettuce')
+      await user.type(screen.getByLabelText('Name'), 'Lettuce')
       await user.selectOptions(screen.getByLabelText(/Variety/i), 'Leafy Greens')
       await user.type(screen.getByLabelText(/Notes/i), 'Fresh batch')
-      await user.type(screen.getByRole('textbox', { name: /Batch Name/i }), 'Batch-001')
-      await user.type(screen.getByRole('textbox', { name: /Seedling Count/i }), '100')
-      await user.type(screen.getByRole('textbox', { name: /Seedling Source/i }), 'Local Farm')
+      await user.type(screen.getByLabelText('Batch Name'), 'Batch-001')
+      await user.type(screen.getByLabelText('Seedling Count'), '100')
+      await user.type(screen.getByLabelText('Seedling Source'), 'Local Farm')
       await user.type(screen.getByRole('textbox', { name: /Starting Fund/i }), '5000')
       await user.type(screen.getByLabelText(/Date Planted/i), '2026-04-25')
       
       // Submit the form
-      const submitButton = screen.getByRole('button', { name: /Add Plant/i })
+      const submitButton = screen.getByRole('button', { name: /Add Record/i })
       await user.click(submitButton)
       
       expect(mockOnSubmit).toHaveBeenCalledTimes(1)
@@ -147,7 +147,7 @@ describe('ModalNewRecord', () => {
           notes: 'Fresh batch',
           batch_name: 'Batch-001',
           seedling_count: '100',
-          supplier: 'Local Farm',
+          seedling_source: 'Local Farm',
           starting_fund: '5000',
           date_planted: '2026-04-25'
         })
@@ -158,7 +158,7 @@ describe('ModalNewRecord', () => {
       const user = userEvent.setup()
       render(<ModalNewRecord {...defaultProps} />)
       
-      const submitButton = screen.getByRole('button', { name: /Add Plant/i })
+      const submitButton = screen.getByRole('button', { name: /Add Record/i })
       await user.click(submitButton)
       
       // Form validation should prevent submission
@@ -208,7 +208,7 @@ describe('ModalNewRecord', () => {
     it('should have two-column grid layout on form container', () => {
       render(<ModalNewRecord {...defaultProps} />)
       
-      const formContainer = screen.getByRole('textbox', { name: /^Name/i }).closest('.grid')
+      const formContainer = screen.getByLabelText('Name').closest('.grid')
       expect(formContainer).toHaveClass('grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-4')
     })
 
@@ -222,7 +222,7 @@ describe('ModalNewRecord', () => {
     it('should have modal with correct max-width', () => {
       render(<ModalNewRecord {...defaultProps} />)
       
-      const modal = screen.getByText('Add New Plant').closest('.bg-white')
+      const modal = screen.getByText('Add New Record').closest('.bg-white')
       expect(modal).toHaveClass('max-w-4xl')
     })
   })
@@ -232,12 +232,12 @@ describe('ModalNewRecord', () => {
       render(<ModalNewRecord {...defaultProps} />)
       
       // Check that all inputs have associated labels
-      const nameInput = screen.getByRole('textbox', { name: /^Name/i })
+      const nameInput = screen.getByLabelText('Name')
       const varietySelect = screen.getByLabelText(/Variety/i)
       const notesTextarea = screen.getByLabelText(/Notes/i)
-      const batchNameInput = screen.getByRole('textbox', { name: /Batch Name/i })
-      const seedlingCountInput = screen.getByRole('textbox', { name: /Seedling Count/i })
-      const seedlingSourceInput = screen.getByRole('textbox', { name: /Seedling Source/i })
+      const batchNameInput = screen.getByLabelText('Batch Name')
+      const seedlingCountInput = screen.getByLabelText('Seedling Count')
+      const seedlingSourceInput = screen.getByLabelText('Seedling Source')
       const datePlantedInput = screen.getByLabelText(/Date Planted/i)
       
       expect(nameInput).toBeInTheDocument()
